@@ -9,3 +9,7 @@
 .cxx
 local.properties
 app/build/
+
+# Local debug signing key (never commit keystores)
+debug.keystore
+*.jks

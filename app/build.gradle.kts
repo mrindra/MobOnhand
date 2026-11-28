@@ -20,18 +20,26 @@ android {
         vectorDrawables { useSupportLibrary = true }
     }
 
+    // Use a repo-root debug.keystore when one is present; otherwise fall back to
+    // AGP's default ~/.android/debug.keystore so a fresh clone builds with no setup.
+    val localDebugKeystore = file("${rootDir}/debug.keystore")
+
     signingConfigs {
-        create("debugConfig") {
-            storeFile = file("${rootDir}/debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        if (localDebugKeystore.exists()) {
+            create("debugConfig") {
+                storeFile = localDebugKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("debugConfig")
+            if (localDebugKeystore.exists()) {
+                signingConfig = signingConfigs.getByName("debugConfig")
+            }
         }
         release {
             isMinifyEnabled = true
