@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- chef hat -->
+    <path
+        android:fillColor="#F4EFE6"
+        android:pathData="M54,30c-9,0 -16,6 -17,14 -6,1 -10,6 -10,12 0,7 6,12 13,12h28c7,0 13,-5 13,-12 0,-6 -4,-11 -10,-12 -1,-8 -8,-14 -17,-14z" />
+    <!-- brim -->
+    <path
+        android:fillColor="#E2603F"
+        android:pathData="M38,68h32v9h-32z" />
+</vector>

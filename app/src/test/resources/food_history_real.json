@@ -1,0 +1,73 @@
+{
+  "title": "PANCIT CANTON (FILIPINO STIR-FRIED NOODLES)",
+  "origin": {
+    "country": "Philippines",
+    "origin_details": [
+      "Pancit is the Philippine family of noodle dishes, and pancit canton is its wheat-noodle stir-fry.",
+      "The name points to Canton, the old Western name for Guangzhou, but the seasoning and the pork-and-vegetable mix are Philippine.",
+      "Chinese-Filipino noodle houses, called panciterias, are part of urban Philippine food history from at least the early twentieth century."
+    ]
+  },
+  "history_timeline": [
+    {
+      "period": "BEFORE THE SPANISH ARRIVED",
+      "details": "Noodles were not a staple of the pre-colonial Philippine kitchen, which was built on rice, root crops and fish. The noodle tradition arrived with Chinese traders and settlers, who brought wheat noodles, soy sauce and the wok, and who settled in port towns and married into local families. Exactly when the first noodle shops opened is not documented, and the earliest references are scattered and indirect, so the usual story of a single founding moment should be treated as legend rather than record. The wok and the noodle both arrived through that trade, but the dish as eaten today is a later, local invention."
+    },
+    {
+      "period": "THE PANICTERIA YEARS",
+      "details": "By the late nineteenth and early twentieth centuries, Chinese-Filipino eateries called panciterias were feeding Manila's workers and students. The word pancit itself is usually traced to the Hokkien phrase for something cooked quickly or conveniently, which fits a dish designed for a fast wok. Menus from this period are scarce, and most of what is known comes from later recollections and from the memories of families who ran the shops, so the precise moment when canton noodles were paired with pork, shrimp and cabbage cannot be pinned down."
+    },
+    {
+      "period": "THE BIRTHDAY NOODLE",
+      "details": "Pancit became the noodle dish of Philippine celebrations, and the long strands were read as a wish for long life. Cooks were told not to cut them, and the rule survives in household advice even where the noodles are now sold in short bundles. The association is well attested in twentieth-century family practice, but it is a folk reading of the food rather than something a document can prove, and other noodle cultures make the same claim without any shared origin."
+    },
+    {
+      "period": "THE MODERN STIR-FRY",
+      "details": "After the Second World War, dried canton noodles and bottled soy and oyster sauces became cheap and widely available, and pancit canton settled into the form cooked today. Philippine cookbooks from the later twentieth century treat it as a standard home dish, and overseas Filipino communities carried it to kitchens in the United States, the Gulf and Europe. The recipe is now more often a weeknight pan than a fiesta centrepiece, though it still appears at birthday tables and in the covered dishes of family reunions. Restaurant versions exist, yet the home pan remains the reference point for most cooks."
+    }
+  ],
+  "family_sections": [],
+  "country_variants": [
+    {
+      "title": "PANCIT BIHON",
+      "details": "Made with thin rice noodles instead of wheat canton noodles. It is lighter and gluten-free, and the sauce is usually a little more liquid."
+    },
+    {
+      "title": "PANCIT MALABON",
+      "details": "A celebratory noodle dish from Malabon with thick rice noodles, shrimp, squid and a bright orange shrimp-roe sauce. It is not a variant of canton in the home-kitchen sense."
+    },
+    {
+      "title": "PANCIT PALABOK",
+      "details": "Rice noodles under a glossy orange sauce of shrimp, pork and annatto, topped with crushed chicharon and egg. The texture is saucy rather than stir-fried."
+    }
+  ],
+  "tales_legends": [
+    {
+      "title": "THE UNBROKEN NOODLE",
+      "details": "Families say the noodles must not be cut, because long strands mean long life. The rule is real household practice, but the length-for-longevity reading is a folk belief rather than a documented origin."
+    },
+    {
+      "title": "THE CANTON MISUNDERSTANDING",
+      "details": "The name suggests the dish came from Canton. The technique and the noodle do have Chinese roots, but the soy-oyster-calamansi seasoning and the pork-and-cabbage mix are Philippine, and Cantonese cooks would not recognise this as one of their own."
+    }
+  ],
+  "curiosities": [
+    {
+      "title": "PANCIT MEANS CONVENIENCE FOOD",
+      "details": "The word is usually derived from Hokkien pian i sit, meaning something cooked quickly or conveniently. The name describes a fast wok dish rather than a region."
+    },
+    {
+      "title": "A PANICTERIA IS NOT A CANTEEN",
+      "details": "In the Philippines a panciteria is a noodle house, a borrowing that has nothing to do with the Spanish word for pantry."
+    },
+    {
+      "title": "",
+      "details": "https://en.wikipedia.org/wiki/Pancit"
+    },
+    {
+      "title": "",
+      "details": "Image: File:Pancit canton 08.jpg, photograph by Zarate123, 2023-01-25, CC BY-SA 4.0. https://commons.wikimedia.org/wiki/File:Pancit_canton_08.jpg"
+    }
+  ],
+  "sources": []
+}

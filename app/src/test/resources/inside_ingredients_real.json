@@ -1,0 +1,117 @@
+{
+  "title": "PANCIT CANTON (FILIPINO STIR-FRIED NOODLES)",
+  "intro": "PANCIT CANTON (FILIPINO STIR-FRIED NOODLES) - INSIDE THE INGREDIENTS\nA research guide to every ingredient in this recipe: what it is, its calorie content, what it's good for, what it's bad for, and which mood it supports.\nCalories are approximate values per 100g, or per 100ml for liquids, based on standard USDA FoodData Central rates. In this recipe the counted ingredients come to about 2,505 kcal.",
+  "ingredients": [
+    {
+      "name": "EGG CANTON NOODLES",
+      "what_it_is": "Dry wheat-and-egg noodles sold in nests, the strand the Philippine kitchen calls canton or miki.",
+      "calories": "~384 kcal per 100g. This recipe: 250 g -> ~960 kcal.",
+      "good_for": "They carry sauce well and soften in minutes once soaked.",
+      "bad_for": "They overcook fast and turn gluey if left in the wok too long.",
+      "mood": "Weeknight hurry."
+    },
+    {
+      "name": "PORK BELLY",
+      "what_it_is": "The fatty, skinless belly cut that gives this stir-fry its richness.",
+      "calories": "~518 kcal per 100g. This recipe: 200 g -> ~1,036 kcal.",
+      "good_for": "It renders fat that coats every strand of noodle.",
+      "bad_for": "It is the most calorie-dense thing in the pan.",
+      "mood": "Fiesta generosity."
+    },
+    {
+      "name": "SHRIMP",
+      "what_it_is": "Small peeled shrimp, the seafood note in a pork-and-noodle pan.",
+      "calories": "~99 kcal per 100g. This recipe: 150 g -> ~149 kcal.",
+      "good_for": "Quick protein that sweetens the sauce.",
+      "bad_for": "They toughen in seconds if reheated.",
+      "mood": "Coastal brightness."
+    },
+    {
+      "name": "CABBAGE",
+      "what_it_is": "Shredded white cabbage, the bulk vegetable of the stir-fry.",
+      "calories": "~25 kcal per 100g. This recipe: 150 g -> ~38 kcal.",
+      "good_for": "It softens and releases water that helps the noodles steam.",
+      "bad_for": "Too much makes the pan soupy.",
+      "mood": "Everyday frugality."
+    },
+    {
+      "name": "CARROT",
+      "what_it_is": "Julienned carrot, added for colour and a little sweetness.",
+      "calories": "~41 kcal per 100g. This recipe: 100 g -> ~41 kcal.",
+      "good_for": "It stays firm and brightens the plate.",
+      "bad_for": "Thick batons stay raw-tasting.",
+      "mood": "Cheerful colour."
+    },
+    {
+      "name": "SNOW PEAS",
+      "what_it_is": "Flat green pods added at the end for crunch.",
+      "calories": "~42 kcal per 100g. This recipe: 100 g -> ~42 kcal.",
+      "good_for": "They cook in under a minute.",
+      "bad_for": "They go dull and limp if held over heat.",
+      "mood": "Garden snap."
+    },
+    {
+      "name": "ONION",
+      "what_it_is": "The sliced onion that starts the wok.",
+      "calories": "~40 kcal per 100g. This recipe: 100 g -> ~40 kcal.",
+      "good_for": "It sweetens the oil before the meat goes in.",
+      "bad_for": "It burns if the pan is too hot and dry.",
+      "mood": "Foundation calm."
+    },
+    {
+      "name": "GARLIC",
+      "what_it_is": "Crushed garlic, the aromatic base of the stir-fry.",
+      "calories": "~149 kcal per 100g. This recipe: 20 g -> ~30 kcal.",
+      "good_for": "It perfumes the oil in seconds.",
+      "bad_for": "It turns bitter once browned.",
+      "mood": "Sharp wake-up."
+    },
+    {
+      "name": "SOY SAUCE",
+      "what_it_is": "The salt-and-umami liquid seasoning fermented from soybeans.",
+      "calories": "~53 kcal per 100ml. This recipe: 30 ml -> ~16 kcal.",
+      "good_for": "It seasons and darkens the noodles.",
+      "bad_for": "It can swamp the dish if poured freely.",
+      "mood": "Deep savoury."
+    },
+    {
+      "name": "OYSTER SAUCE",
+      "what_it_is": "A thick, sweet-savoury sauce made from oyster extract.",
+      "calories": "~51 kcal per 100g. This recipe: 15 g -> ~8 kcal.",
+      "good_for": "It glazes the noodles and rounds the soy.",
+      "bad_for": "It is salty and sugary at once, so taste first.",
+      "mood": "Restaurant gloss."
+    },
+    {
+      "name": "COOKING OIL",
+      "what_it_is": "Neutral oil for the wok, counted only as the amount the food absorbs.",
+      "calories": "~884 kcal per 100ml. This recipe: 15 ml absorbed -> ~133 kcal.",
+      "good_for": "It carries heat and keeps the noodles from sticking.",
+      "bad_for": "Oil left in the pan is not eaten and is not counted here.",
+      "mood": "Practical slick."
+    },
+    {
+      "name": "PORK BROTH",
+      "what_it_is": "A light stock used to steam the dry noodles to tenderness.",
+      "calories": "~6 kcal per 100ml. This recipe: 200 ml -> ~12 kcal.",
+      "good_for": "It lets dry noodles finish cooking in the pan.",
+      "bad_for": "Too much turns a stir-fry into soup.",
+      "mood": "Gentle moisture."
+    }
+  ],
+  "notes": [
+    "Calories are for the whole batch and assume four servings.",
+    "Cooking oil is counted only as the amount absorbed by the noodles and vegetables; oil left in the wok is not eaten.",
+    "Salt, pepper and the calamansi wedge are treated as traces and add no countable calories."
+  ],
+  "mood_match": {
+    "when_to_make": [
+      "A birthday table, where long noodles stand for long life.",
+      "A weeknight when the fridge has cabbage and a little pork.",
+      "A potluck where one pan has to stretch."
+    ]
+  },
+  "sources": [
+    "USDA FoodData Central, scaled to this batch and rounded."
+  ]
+}

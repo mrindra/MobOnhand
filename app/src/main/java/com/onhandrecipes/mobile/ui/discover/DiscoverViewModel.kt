@@ -1,0 +1,100 @@
+package com.onhandrecipes.mobile.ui.discover
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.onhandrecipes.mobile.data.model.RecipeSummary
+import com.onhandrecipes.mobile.data.repo.RecipeRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+/**
+ * Discover shows **"Recipe of the day"** — a random selection of [SELECTION_SIZE]
+ * recipes rather than the whole catalogue. The pick is seeded by the date, so it
+ * stays the same for a day (and for a given type/search), and [shuffle] re-rolls it.
+ */
+class DiscoverViewModel(
+    private val repo: RecipeRepository,
+    /** Seed source for today's pick. Injectable so tests are deterministic. */
+    private val dailySeed: () -> Long = { LocalDate.now().toEpochDay() },
+) : ViewModel() {
+
+    sealed interface UiState {
+        data object Loading : UiState
+        data class Ready(val all: List<RecipeSummary>) : UiState
+        data class Error(val message: String) : UiState
+    }
+
+    private val _state = MutableStateFlow<UiState>(UiState.Loading)
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+
+    private val _type = MutableStateFlow<String?>(null)
+    val type: StateFlow<String?> = _type.asStateFlow()
+
+    /** Bumped by [shuffle]; part of the selection seed so a tap re-rolls the picks. */
+    private val _shuffle = MutableStateFlow(0)
+    val shuffleCount: StateFlow<Int> = _shuffle.asStateFlow()
+
+    /**
+     * The random selection: filter the catalogue by the search box + type chip,
+     * then take up to [SELECTION_SIZE] with a stable seed.
+     */
+    val visible: StateFlow<List<RecipeSummary>> =
+        combine(_state, _query, _type, _shuffle) { state, query, type, shuffle ->
+            val all = (state as? UiState.Ready)?.all ?: emptyList()
+            val pool = repo.filterCatalogue(all, query, type)
+            repo.sample(pool, SELECTION_SIZE, seedFor(query, type, shuffle))
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** How many recipes the current filter could draw from (the whole kitchen when unfiltered). */
+    val poolCount: StateFlow<Int> =
+        combine(_state, _query, _type) { state, query, type ->
+            val all = (state as? UiState.Ready)?.all ?: emptyList()
+            repo.filterCatalogue(all, query, type).size
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    /** Total recipes in the kitchen; kept hot so any reader sees the real value. */
+    val totalCount: StateFlow<Int> =
+        _state.combine(_query) { s, _ -> (s as? UiState.Ready)?.all?.size ?: 0 }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    init { load() }
+
+    fun load(force: Boolean = false) {
+        viewModelScope.launch {
+            _state.value = UiState.Loading
+            runCatching { repo.catalogue(force) }
+                .onSuccess { _state.value = UiState.Ready(it) }
+                .onFailure {
+                    _state.value = UiState.Error(
+                        it.message ?: "Could not reach onhandrecipes.blog",
+                    )
+                }
+        }
+    }
+
+    fun setQuery(value: String) { _query.value = value }
+
+    fun setType(value: String?) { _type.value = if (_type.value == value) null else value }
+
+    /** Re-roll today's selection. */
+    fun shuffle() { _shuffle.value += 1 }
+
+    private fun seedFor(query: String, type: String?, shuffle: Int): Long =
+        dailySeed() * 1_000_003L +
+            (query.trim().lowercase() + "|" + (type ?: "all")).hashCode().toLong() +
+            shuffle * 7919L
+
+    companion object {
+        /** How many recipes "Recipe of the day" shows. */
+        const val SELECTION_SIZE = 20
+    }
+}
