@@ -4,17 +4,27 @@ A **native Android app (Kotlin + Jetpack Compose)** for
 [onhandrecipes.blog](https://onhandrecipes.blog) — the ingredient-first recipe finder.
 
 It mirrors the website's editorial look (navy kitchen surface, warm cream type,
-serif headings, terracotta accent) and its three core jobs:
+serif headings, terracotta accent) and its core jobs:
 
 | Tab | What it does |
 |---|---|
 | **Discover** | **"Recipe of the day"** — 20 random recipes picked from the whole catalogue (350+ dishes), with instant local search, type filters, and a shuffle button to re-roll. |
 | **Find** | Two ways in: **by recipe name** (a ranked match — name prefix, then name substring, then cuisine/description — over the catalogue) and **by ingredients** (pick a type + cuisine, list what's in your kitchen, ask the site's API). |
-| **Saved** | Recipes you keep, stored on-device, readable offline. |
+| **Saved** | *My cookbooks* (build a book from your recipes with a cover/interior template and export a PDF), *Recently viewed* offline cache, and your bookmarked *My Favorites* collection. |
+| **Groceries** | A shopping list you can fill straight from any recipe's ingredient list. |
 
 Tapping any recipe opens a **full recipe page**: hero photo, calories, ingredients
 (with per-line kcal) and the numbered method. The page's only actions are the two
 research sections below — there is no "open in browser" link.
+
+It also carries a **kitchen timer** (recipe steps auto-detected into startable
+timers), ingredient **scaling** (½×–3×), a step-by-step **prep tracker**, and a
+one-tap **Groceries** action. The app follows a light / dark / system **theme** and
+caches what you've viewed for **offline** reading via Room.
+
+> **Testing:** see [TESTING.md](TESTING.md) for the full test report — 70 unit
+> tests, 15 instrumented UI tests, the end-to-end walkthrough, and the device
+> gotchas that make Compose tests fail misleadingly.
 
 | Section | What it shows | Source |
 |---|---|---|
