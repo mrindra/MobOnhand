@@ -46,13 +46,13 @@ class AppSmokeTest {
     fun tapping_saved_opens_the_saved_tab() {
         composeRule.onNodeWithText("Saved").performClick()
 
-        composeRule.onNodeWithText("Your cookbook", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("My Favorites", substring = true).assertIsDisplayed()
     }
 
     @Test
     fun tabs_can_be_switched_back_and_forth() {
         composeRule.onNodeWithText("Saved").performClick()
-        composeRule.onNodeWithText("Your cookbook", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("My Favorites", substring = true).assertIsDisplayed()
 
         composeRule.onNodeWithText("Discover").performClick()
         composeRule.onNodeWithText("Good food starts", substring = true).assertIsDisplayed()
