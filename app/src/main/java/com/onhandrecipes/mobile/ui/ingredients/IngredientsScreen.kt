@@ -1,6 +1,7 @@
 package com.onhandrecipes.mobile.ui.ingredients
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,17 +23,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.onhandrecipes.mobile.data.model.InsideIngredient
 import com.onhandrecipes.mobile.ui.components.BulletLine
-import com.onhandrecipes.mobile.ui.components.Caution
 import com.onhandrecipes.mobile.ui.components.DocHeader
 import com.onhandrecipes.mobile.ui.components.DocSectionTitle
 import com.onhandrecipes.mobile.ui.components.DocTopBar
-import com.onhandrecipes.mobile.ui.components.Good
 import com.onhandrecipes.mobile.ui.components.InfoChip
 import com.onhandrecipes.mobile.ui.components.LabeledField
 import com.onhandrecipes.mobile.ui.components.StatusBox
-import com.onhandrecipes.mobile.ui.theme.Cream
-import com.onhandrecipes.mobile.ui.theme.CreamFaint
-import com.onhandrecipes.mobile.ui.theme.Surface
 
 /**
  * "Inside the ingredients" — the research guide for one recipe: what every
@@ -112,7 +107,10 @@ fun IngredientsScreen(
                 if (doc.sources.isNotEmpty()) {
                     item { DocSectionTitle("Sources") }
                     items(doc.sources.size) { i ->
-                        BulletLine(doc.sources[i], accent = CreamFaint)
+                        BulletLine(
+                            doc.sources[i],
+                            accent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        )
                     }
                 }
             }
@@ -127,21 +125,22 @@ private fun IngredientCard(ingredient: InsideIngredient) {
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(18.dp))
-            .background(Surface)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(18.dp))
             .padding(16.dp),
     ) {
         Text(
             ingredient.name,
             style = MaterialTheme.typography.titleLarge,
-            color = Cream,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         if (ingredient.calories.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
             InfoChip(ingredient.calories)
         }
         LabeledField("What it is", ingredient.whatItIs)
-        LabeledField("Good for", ingredient.goodFor, accent = Good)
-        LabeledField("Bad for", ingredient.badFor, accent = Caution)
+        LabeledField("Good for", ingredient.goodFor, accent = MaterialTheme.colorScheme.tertiary)
+        LabeledField("Bad for", ingredient.badFor, accent = MaterialTheme.colorScheme.primary)
         LabeledField("Mood", ingredient.mood)
     }
 }

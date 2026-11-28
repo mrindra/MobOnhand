@@ -1,3 +1,33 @@
 <resources>
     <string name="app_name">OnHand Recipes</string>
+    <string name="recently_viewed_kicker">Offline cache</string>
+    <string name="recently_viewed_title">Recently viewed</string>
+    <string name="recently_viewed_clear">Clear</string>
+    <plurals name="recently_viewed_subtitle">
+        <item quantity="one">%1$d cached recipe ready to browse offline.</item>
+        <item quantity="other">%1$d cached recipes ready to browse offline.</item>
+    </plurals>
+    <string name="discover_recently_viewed_kicker">Recently viewed · Offline ready</string>
+    <string name="my_favorites_kicker">Bookmarked collection</string>
+    <string name="my_favorites_title">My Favorites</string>
+    <string name="my_favorites_open_collection">Open collection</string>
+    <string name="my_favorites_hero_body">Your bookmarked recipes stored locally in Room — ready to browse anytime.</string>
+    <string name="my_favorites_search_hint">Filter My Favorites by name or cuisine</string>
+    <string name="my_favorites_empty_title">My Favorites is empty</string>
+    <string name="my_favorites_empty_body">Tap the heart icon on any recipe card or detail page to bookmark it here.</string>
+    <string name="my_favorites_no_matches_title">No matching favorites</string>
+    <string name="my_favorites_no_matches_body">Try another search term or clear your category filter.</string>
+    <string name="my_favorites_clear_dialog_title">Clear My Favorites?</string>
+    <string name="my_favorites_clear_dialog_body">This removes all bookmarked recipes from your My Favorites collection.</string>
+    <string name="my_favorites_clear_confirm">Clear all</string>
+    <string name="cancel_action">Cancel</string>
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="privacy_policy_kicker">Google Play Data Safety</string>
+    <string name="privacy_policy_subtitle">How OnHand Recipes stores your Room database, offline cache, and kitchen data.</string>
+    <string name="privacy_policy_row_title">Privacy &amp; Data Safety</string>
+    <string name="privacy_policy_row_body">Learn how your local Room database and offline recipes are handled.</string>
+    <string name="theme_appearance_title">Appearance</string>
+    <string name="theme_appearance_body">Choose Light, Dark, or follow your device theme.</string>
+    <string name="theme_switch_to_light">Switch to light mode</string>
+    <string name="theme_switch_to_dark">Switch to dark mode</string>
 </resources>

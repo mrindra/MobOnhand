@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="database" path="onhand_recipes.db" />
+    <include domain="sharedpref" path="onhand_favorites.xml" />
+    <include domain="sharedpref" path="onhand_cookbooks.xml" />
+    <include domain="sharedpref" path="onhand_shopping.xml" />
+    <include domain="sharedpref" path="onhand_theme.xml" />
+</full-backup-content>

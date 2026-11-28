@@ -19,19 +19,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.onhandrecipes.mobile.ui.theme.Amber
-import com.onhandrecipes.mobile.ui.theme.Cream
-import com.onhandrecipes.mobile.ui.theme.CreamFaint
-import com.onhandrecipes.mobile.ui.theme.CreamMuted
-import com.onhandrecipes.mobile.ui.theme.Leaf
-import com.onhandrecipes.mobile.ui.theme.Outline
-import com.onhandrecipes.mobile.ui.theme.Terracotta
 
 /** Back arrow row shared by the "inside the ingredients" and "food history" screens. */
 @Composable
@@ -42,8 +36,12 @@ fun DocTopBar(onBack: () -> Unit, modifier: Modifier = Modifier) {
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Cream)
+        IconButton(onClick = onBack, modifier = Modifier.minimumInteractiveComponentSize()) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
         }
     }
 }
@@ -52,9 +50,9 @@ fun DocTopBar(onBack: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun DocSectionTitle(text: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
-        HorizontalDivider(color = Outline)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Spacer(Modifier.height(14.dp))
-        Text(text, style = MaterialTheme.typography.headlineSmall, color = Cream)
+        Text(text, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
     }
 }
 
@@ -63,20 +61,24 @@ fun DocSectionTitle(text: String, modifier: Modifier = Modifier) {
 fun LabeledField(
     label: String,
     value: String,
-    accent: Color = Amber,
+    accent: Color = MaterialTheme.colorScheme.secondary,
     modifier: Modifier = Modifier,
 ) {
     if (value.isBlank()) return
     Column(modifier.fillMaxWidth().padding(top = 10.dp)) {
         Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = accent)
         Spacer(Modifier.height(4.dp))
-        Text(value, style = MaterialTheme.typography.bodyMedium, color = CreamMuted)
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 /** A bullet line with a small accent dot. */
 @Composable
-fun BulletLine(text: String, accent: Color = Amber, modifier: Modifier = Modifier) {
+fun BulletLine(
+    text: String,
+    accent: Color = MaterialTheme.colorScheme.secondary,
+    modifier: Modifier = Modifier,
+) {
     Row(
         modifier
             .fillMaxWidth()
@@ -94,7 +96,7 @@ fun BulletLine(text: String, accent: Color = Amber, modifier: Modifier = Modifie
         Text(
             text,
             style = MaterialTheme.typography.bodyMedium,
-            color = CreamMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
     }
@@ -109,7 +111,7 @@ fun InfoChip(text: String, modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = 12.dp, vertical = 6.dp),
     ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = CreamMuted)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -119,22 +121,13 @@ fun DocHeader(kicker: String, title: String, standfirst: String = "") {
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
         Kicker(kicker)
         Spacer(Modifier.height(10.dp))
-        Text(title, style = MaterialTheme.typography.displaySmall, color = Cream)
+        Text(title, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onBackground)
         if (standfirst.isNotBlank()) {
             Spacer(Modifier.height(10.dp))
-            Text(standfirst, style = MaterialTheme.typography.bodyLarge, color = CreamMuted)
+            Text(standfirst, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
-
-/** Colour used for the "bad for" line. */
-val Caution: Color = Terracotta
-
-/** Colour used for the "good for" line. */
-val Good: Color = Leaf
-
-/** Muted colour for de-emphasised text. */
-val Faint: Color = CreamFaint
 
 /** Alignment helper re-exported for the doc screens. */
 val DocRowArrangement = Arrangement.spacedBy(10.dp)

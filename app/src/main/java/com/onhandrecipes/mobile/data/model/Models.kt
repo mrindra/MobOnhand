@@ -52,17 +52,20 @@ data class RecipeSummary(
     val imageUrl: String,
 )
 
+@Serializable
 data class IngredientLine(
     val name: String,
     val measure: String,
     val kcal: String?,
 )
 
+@Serializable
 data class Step(
     val number: String,
     val text: String,
 )
 
+@Serializable
 data class RecipeDetail(
     val id: String,
     val slug: String,

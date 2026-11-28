@@ -1,6 +1,7 @@
 package com.onhandrecipes.mobile.ui.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,12 +32,6 @@ import com.onhandrecipes.mobile.ui.components.DocSectionTitle
 import com.onhandrecipes.mobile.ui.components.DocTopBar
 import com.onhandrecipes.mobile.ui.components.InfoChip
 import com.onhandrecipes.mobile.ui.components.StatusBox
-import com.onhandrecipes.mobile.ui.theme.Amber
-import com.onhandrecipes.mobile.ui.theme.Cream
-import com.onhandrecipes.mobile.ui.theme.CreamFaint
-import com.onhandrecipes.mobile.ui.theme.CreamMuted
-import com.onhandrecipes.mobile.ui.theme.Outline
-import com.onhandrecipes.mobile.ui.theme.Surface
 
 /**
  * "Food history" — where one dish comes from: its origin, a timeline of eras,
@@ -129,7 +123,12 @@ fun HistoryScreen(
                 }
                 if (doc.sources.isNotEmpty()) {
                     item { DocSectionTitle("Sources") }
-                    items(doc.sources.size) { i -> BulletLine(doc.sources[i], accent = CreamFaint) }
+                    items(doc.sources.size) { i ->
+                        BulletLine(
+                            doc.sources[i],
+                            accent = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        )
+                    }
                 }
             }
         }
@@ -151,14 +150,14 @@ private fun TimelineRow(entry: HistoryEntry, last: Boolean) {
                     .padding(top = 4.dp)
                     .size(10.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Amber),
+                    .background(MaterialTheme.colorScheme.secondary),
             )
             if (!last) {
                 Box(
                     Modifier
                         .width(2.dp)
                         .height(64.dp)
-                        .background(Outline),
+                        .background(MaterialTheme.colorScheme.outlineVariant),
                 )
             }
         }
@@ -168,14 +167,14 @@ private fun TimelineRow(entry: HistoryEntry, last: Boolean) {
                 Text(
                     entry.heading,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Amber,
+                    color = MaterialTheme.colorScheme.secondary,
                 )
                 Spacer(Modifier.height(5.dp))
             }
             Text(
                 entry.details,
                 style = MaterialTheme.typography.bodyMedium,
-                color = CreamMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -188,13 +187,14 @@ private fun EntryCard(entry: HistoryEntry) {
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Surface)
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
             .padding(16.dp),
     ) {
         if (entry.heading.isNotBlank()) {
-            Text(entry.heading, style = MaterialTheme.typography.titleLarge, color = Cream)
+            Text(entry.heading, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(8.dp))
         }
-        Text(entry.details, style = MaterialTheme.typography.bodyMedium, color = CreamMuted)
+        Text(entry.details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

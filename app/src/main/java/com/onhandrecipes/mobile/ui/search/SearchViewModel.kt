@@ -5,8 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.onhandrecipes.mobile.data.model.ApiRecipe
 import com.onhandrecipes.mobile.data.model.PantryItem
 import com.onhandrecipes.mobile.data.model.RecipeSummary
-import com.onhandrecipes.mobile.data.repo.RecipeRepository
 import com.onhandrecipes.mobile.data.remote.SearchApi
+import com.onhandrecipes.mobile.data.repo.RecipeRepository
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,8 +15,9 @@ import kotlinx.coroutines.launch
 
 /**
  * The finder has two modes:
- *  * [Mode.NAME] — type a recipe name and match it against the catalogue (works offline).
- *  * [Mode.INGREDIENTS] — the pantry search that asks the site's API.
+ *  * [Mode.NAME] — type recipe keywords or comma-separated ingredients to match both
+ *    the catalogue and the live `POST /api/recipes` ingredient finder.
+ *  * [Mode.INGREDIENTS] — the structured pantry search that asks the site's API.
  */
 class SearchViewModel(private val repo: RecipeRepository) : ViewModel() {
 
@@ -57,9 +59,17 @@ class SearchViewModel(private val repo: RecipeRepository) : ViewModel() {
     private val _nameResult = MutableStateFlow<NameResult>(NameResult.Idle)
     val nameResult: StateFlow<NameResult> = _nameResult.asStateFlow()
 
+    private val _nameApiMatches = MutableStateFlow<List<ApiRecipe>>(emptyList())
+    val nameApiMatches: StateFlow<List<ApiRecipe>> = _nameApiMatches.asStateFlow()
+
     fun setMode(mode: Mode) { _mode.value = mode }
 
-    fun setNameQuery(value: String) { _nameQuery.value = value }
+    fun setNameQuery(value: String) {
+        _nameQuery.value = value
+        if (value.isBlank()) {
+            _nameApiMatches.value = emptyList()
+        }
+    }
 
     /* ---------------- ingredient finder ---------------- */
 
@@ -117,21 +127,39 @@ class SearchViewModel(private val repo: RecipeRepository) : ViewModel() {
         }
     }
 
-    /* ---------------- name finder ---------------- */
+    /* ---------------- keyword & ingredient bar finder ---------------- */
 
-    /** "Find my recipe" in [Mode.NAME]: match the typed name against the catalogue. */
+    /**
+     * "Find my recipe" in [Mode.NAME]: searches both the catalogue by keywords
+     * and the live `POST /api/recipes` endpoint by parsed ingredient terms.
+     */
     fun searchByName() {
         val query = _nameQuery.value
         viewModelScope.launch {
             _nameResult.value = NameResult.Loading
-            runCatching { repo.catalogue() }
+            val pantryTerms = repo.parseIngredientTerms(query)
+            val apiDeferred = if (pantryTerms.isNotEmpty()) {
+                async { repo.search("food", "all", pantryTerms) }
+            } else {
+                null
+            }
+            val catalogueOutcome = runCatching { repo.catalogue() }
+            val apiOutcome = apiDeferred?.await()
+            val apiRecipes = (apiOutcome as? SearchApi.Result.Ok)?.recipes ?: emptyList()
+            _nameApiMatches.value = apiRecipes
+
+            catalogueOutcome
                 .onSuccess { all ->
                     _nameResult.value = NameResult.Ok(repo.searchByName(all, query))
                 }
                 .onFailure {
-                    _nameResult.value = NameResult.Failed(
-                        it.message ?: "Could not reach onhandrecipes.blog",
-                    )
+                    if (apiRecipes.isNotEmpty()) {
+                        _nameResult.value = NameResult.Ok(emptyList())
+                    } else {
+                        _nameResult.value = NameResult.Failed(
+                            it.message ?: "Could not reach onhandrecipes.blog",
+                        )
+                    }
                 }
         }
     }

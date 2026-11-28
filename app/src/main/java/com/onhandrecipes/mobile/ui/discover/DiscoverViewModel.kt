@@ -2,8 +2,13 @@ package com.onhandrecipes.mobile.ui.discover
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.onhandrecipes.mobile.data.local.CachedRecipeEntity
+import com.onhandrecipes.mobile.data.model.ApiRecipe
 import com.onhandrecipes.mobile.data.model.RecipeSummary
+import com.onhandrecipes.mobile.data.remote.SearchApi
 import com.onhandrecipes.mobile.data.repo.RecipeRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +22,10 @@ import java.time.LocalDate
  * Discover shows **"Recipe of the day"** — a random selection of [SELECTION_SIZE]
  * recipes rather than the whole catalogue. The pick is seeded by the date, so it
  * stays the same for a day (and for a given type/search), and [shuffle] re-rolls it.
+ *
+ * Typing into the search bar both filters the loaded catalogue by keyword instantly
+ * and queries `POST /api/recipes` via [RecipeRepository.search] to surface recipes
+ * matching ingredients over the network.
  */
 class DiscoverViewModel(
     private val repo: RecipeRepository,
@@ -28,6 +37,13 @@ class DiscoverViewModel(
         data object Loading : UiState
         data class Ready(val all: List<RecipeSummary>) : UiState
         data class Error(val message: String) : UiState
+    }
+
+    sealed interface NetworkSearchState {
+        data object Idle : NetworkSearchState
+        data object Loading : NetworkSearchState
+        data class Ready(val query: String, val recipes: List<ApiRecipe>) : NetworkSearchState
+        data class Unavailable(val message: String) : NetworkSearchState
     }
 
     private val _state = MutableStateFlow<UiState>(UiState.Loading)
@@ -42,6 +58,18 @@ class DiscoverViewModel(
     /** Bumped by [shuffle]; part of the selection seed so a tap re-rolls the picks. */
     private val _shuffle = MutableStateFlow(0)
     val shuffleCount: StateFlow<Int> = _shuffle.asStateFlow()
+
+    private val _networkSearch = MutableStateFlow<NetworkSearchState>(NetworkSearchState.Idle)
+    val networkSearch: StateFlow<NetworkSearchState> = _networkSearch.asStateFlow()
+
+    val recentlyViewed: StateFlow<List<CachedRecipeEntity>> =
+        repo.recentlyViewed.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList(),
+        )
+
+    private var networkSearchJob: Job? = null
 
     /**
      * The random selection: filter the catalogue by the search box + type chip,
@@ -81,12 +109,52 @@ class DiscoverViewModel(
         }
     }
 
-    fun setQuery(value: String) { _query.value = value }
+    fun setQuery(value: String) {
+        _query.value = value
+        scheduleNetworkSearch(value, immediate = false)
+    }
 
-    fun setType(value: String?) { _type.value = if (_type.value == value) null else value }
+    fun setType(value: String?) {
+        _type.value = if (_type.value == value) null else value
+        if (_query.value.trim().length >= 2) {
+            scheduleNetworkSearch(_query.value, immediate = false)
+        }
+    }
+
+    /** Immediately runs the ingredient/keyword search against `POST /api/recipes`. */
+    fun submitSearch() {
+        scheduleNetworkSearch(_query.value, immediate = true)
+    }
 
     /** Re-roll today's selection. */
     fun shuffle() { _shuffle.value += 1 }
+
+    private fun scheduleNetworkSearch(rawQuery: String, immediate: Boolean) {
+        networkSearchJob?.cancel()
+        val trimmed = rawQuery.trim()
+        if (trimmed.length < 2) {
+            _networkSearch.value = NetworkSearchState.Idle
+            return
+        }
+        val pantry = repo.parseIngredientTerms(trimmed)
+        if (pantry.isEmpty()) {
+            _networkSearch.value = NetworkSearchState.Idle
+            return
+        }
+        val apiType = _type.value?.lowercase() ?: "food"
+        networkSearchJob = viewModelScope.launch {
+            if (!immediate) delay(450L)
+            _networkSearch.value = NetworkSearchState.Loading
+            when (val outcome = repo.search(apiType, "all", pantry)) {
+                is SearchApi.Result.Ok ->
+                    _networkSearch.value = NetworkSearchState.Ready(trimmed, outcome.recipes)
+                is SearchApi.Result.Validation ->
+                    _networkSearch.value = NetworkSearchState.Unavailable(outcome.message)
+                is SearchApi.Result.Failure ->
+                    _networkSearch.value = NetworkSearchState.Unavailable(outcome.message)
+            }
+        }
+    }
 
     private fun seedFor(query: String, type: String?, shuffle: Int): Long =
         dailySeed() * 1_000_003L +
