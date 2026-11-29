@@ -6,24 +6,50 @@ import com.onhandrecipes.mobile.data.model.IngredientLine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import java.util.UUID
+
+/**
+ * The tiny slice of `SharedPreferences` this store needs. Kept intentionally minimal so
+ * the store can be unit-tested on the JVM with an in-memory fake instead of a device.
+ */
+interface GroceryStorage {
+    fun read(): String?
+    fun write(json: String)
+}
 
 /**
  * Local grocery / shopping list persisted on-device in SharedPreferences.
  * Cooks can add ingredients directly from a recipe or enter custom pantry items.
+ *
+ * Serialisation uses kotlinx.serialization (like the rest of the data layer) rather than
+ * `org.json`, which is stubbed out in JVM unit tests.
  */
-class ShoppingListStore(context: Context) {
+class ShoppingListStore(private val storage: GroceryStorage) {
 
-    private val prefs = context.getSharedPreferences("onhand_shopping", Context.MODE_PRIVATE)
+    /** Production wiring: SharedPreferences-backed. */
+    constructor(context: Context) : this(
+        object : GroceryStorage {
+            private val prefs =
+                context.getSharedPreferences("onhand_shopping", Context.MODE_PRIVATE)
+
+            override fun read(): String? = prefs.getString(KEY, null)
+
+            override fun write(json: String) {
+                prefs.edit { putString(KEY, json) }
+            }
+        },
+    )
 
     private val _items = MutableStateFlow(load())
     val items: StateFlow<List<GroceryItem>> = _items.asStateFlow()
 
+    @Serializable
     data class GroceryItem(
-        val id: String,
-        val name: String,
+        val id: String = "",
+        val name: String = "",
         val measure: String = "",
         val recipeName: String = "",
         val checked: Boolean = false,
@@ -34,7 +60,7 @@ class ShoppingListStore(context: Context) {
         if (clean.isBlank()) return
         val current = _items.value
         val existing = current.indexOfFirst {
-            it.name.equals(clean, ignoreCase = true) && it.recipeName == recipeName
+            it.name.equals(clean, ignoreCase = true) && it.recipeName == recipeName.trim()
         }
         val next = if (existing >= 0) {
             current
@@ -100,41 +126,21 @@ class ShoppingListStore(context: Context) {
     }
 
     private fun load(): List<GroceryItem> = runCatching {
-        val raw = prefs.getString(KEY, null) ?: return emptyList()
-        val array = JSONArray(raw)
-        buildList {
-            for (i in 0 until array.length()) {
-                val o = array.getJSONObject(i)
-                add(
-                    GroceryItem(
-                        id = o.optString("id").ifBlank { UUID.randomUUID().toString() },
-                        name = o.optString("name"),
-                        measure = o.optString("measure"),
-                        recipeName = o.optString("recipeName"),
-                        checked = o.optBoolean("checked", false),
-                    ),
-                )
-            }
-        }.filter { it.name.isNotBlank() }
+        val raw = storage.read() ?: return emptyList()
+        json.decodeFromString(ListSerializer(GroceryItem.serializer()), raw)
+            .filter { it.name.isNotBlank() }
+            .map { if (it.id.isBlank()) it.copy(id = UUID.randomUUID().toString()) else it }
     }.getOrDefault(emptyList())
 
     private fun persist(items: List<GroceryItem>) {
-        val array = JSONArray()
-        items.forEach { item ->
-            array.put(
-                JSONObject().apply {
-                    put("id", item.id)
-                    put("name", item.name)
-                    put("measure", item.measure)
-                    put("recipeName", item.recipeName)
-                    put("checked", item.checked)
-                },
-            )
-        }
-        prefs.edit { putString(KEY, array.toString()) }
+        storage.write(json.encodeToString(ListSerializer(GroceryItem.serializer()), items))
     }
 
     private companion object {
         const val KEY = "groceries_json"
+        val json = Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
     }
 }

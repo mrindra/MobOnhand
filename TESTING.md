@@ -12,16 +12,16 @@ Last full run: **2026-11-28** · `medium_phone(AVD)` · Android 16 · commit `fd
 
 | Layer | Tests | Passed | Failed | How to run |
 |---|---|---|---|---|
-| Unit (JVM) | 70 | **70** | 0 | `./gradlew testDebugUnitTest` |
+| Unit (JVM) | 84 | **84** | 0 | `./gradlew testDebugUnitTest` |
 | Instrumented (Compose UI, on device) | 15 | **15** | 0 | `./gradlew connectedDebugAndroidTest` |
 | Build (clean clone) | 2 scenarios | **2** | 0 | see §5 |
-| Manual E2E | 10 flows | **10** | 0 | see §4 |
+| Manual E2E | 10 flows / 18 checks | **18** | 0 | see §4 |
 
-Total automated: **85 tests, 85 passing.**
+Total automated: **99 tests, 99 passing.**
 
 ---
 
-## 2. Unit tests (JVM) — 70
+## 2. Unit tests (JVM) — 84
 
 Pure JVM tests, no device required. Run with `./gradlew testDebugUnitTest`.
 Report: `app/build/reports/tests/testDebugUnitTest/index.html`.
@@ -32,6 +32,7 @@ Report: `app/build/reports/tests/testDebugUnitTest/index.html`.
 | `SearchViewModelTest` | 14 | Ingredient finder (form state, add/remove rows, API ok/validation/failure paths, offline fallback) **and** the find-by-name mode (mode switching, ranked results, failure path, independent result state) |
 | `NameSearchTest` | 6 | `RecipeRepository.searchByName` ranking: name prefix → name substring → cuisine → description; case-insensitivity; limit; no-match |
 | `RoomCacheRepositoryTest` | 6 | Room-backed recipe cache read/write, TTL/refresh behaviour |
+| **`ShoppingListStoreTest`** | **14** | Groceries: add/trim/blank-rejection, case-insensitive dedupe, newest-first, `addFromRecipe` (counts, skips existing, de-dupes within one call, ignores blanks), `toggleChecked`, `clearChecked` vs `clearAll`, persist-and-reload round trip, corrupt-JSON degrades to empty |
 | `DetailViewModelTest` | 5 | Recipe detail parsing states (loading / ready / error) |
 | `DocumentViewModelsTest` | 5 | "Inside the ingredients" and "Food history" document view-models |
 | `RecipeDocumentsTest` | 4 | Parsing of the per-recipe research JSON |
@@ -43,7 +44,7 @@ Report: `app/build/reports/tests/testDebugUnitTest/index.html`.
 | `ThemeStoreTest` | 2 | Theme mode persistence (system/light/dark) |
 | `OnHandHtmlParserTest` | 2 | Jsoup parsing of the site's SSR catalogue |
 | `RealPageParsingTest` | 2 | Parsing against captured real page fixtures |
-| **Total** | **70** | **all passing** |
+| **Total** | **84** | **all passing** |
 
 ---
 
@@ -105,9 +106,39 @@ Run on `medium_phone(AVD)` (Android 16) against the debug APK, driven with
 | 5 | **Inside the ingredients** — kicker + title, 10 ingredients, 2 notes, per-ingredient `WHAT IT IS / GOOD FOR / BAD FOR / MOOD`, calorie line | ✅ |
 | 6 | **Food history** — country + era chips (United States · 4 eras), timeline narrative | ✅ |
 | 7 | **Kitchen timer** — opened from a step's *Timer*; showed steps auto-detected from the recipe (*Start 20m*, *Start 35m*) and a custom countdown with 1/3/5/10/15/30 min presets. Started 20m → **ACTIVE TIMERS (1)** counting down (`19:54`) | ✅ |
-| 8 | **Groceries** — empty state, add-item field; added an item → *"1 item left to pick up"* with the item listed (write path persists) | ✅ |
+| 8 | **Groceries** — see §4.1 for the full breakdown (8 sub-tests) | ✅ |
 | 9 | **Saved hub** — *My cookbooks* (New book), *Recently viewed* offline cache (`1 cached recipe ready to browse offline`, OFFLINE badge), *My Favorites* collection | ✅ |
 | 10 | **Cookbook studio** — stepped creator: `1 · Book details` (title/subtitle/author/dedication), `2 · Cover template` (live-previewed covers, e.g. *Midnight Bistro — Navy linen & gold botanicals*) | ✅ |
+
+---
+
+### 4.1 Groceries / shopping list — detailed
+
+`ShoppingListStore` persists to `SharedPreferences` (`onhand_shopping` → `groceries_json`).
+Nine behaviours verified on-device; the app was installed fresh first, so the list
+started empty.
+
+| # | Behaviour | Evidence | Result |
+|---|---|---|---|
+| 1 | Empty state on first open | *"Your basket is empty"* + guidance text | ✅ |
+| 2 | Add a custom item, **multi-word** | typed `olive oil` → list shows `olive oil`, *"1 item left to pick up."* | ✅ |
+| 3 | Dedupe, case-insensitive | added `Olive oil` again → still exactly **1** occurrence | ✅ |
+| 4 | Add a second item | `chicken thighs` → *"2 items left to pick up."* | ✅ |
+| 5 | Check an item off | tapped the row → counter dropped to *"1 item left to pick up."*, `Clear checked (1)` appeared | ✅ |
+| 6 | `Clear checked` removes only checked items | `chicken thighs` gone, `olive oil` kept | ✅ |
+| 7 | **Add from a recipe's ingredient list** — tapped *Groceries* on the ingredient header of COCHINITA PIBIL (13 ingredients). List went to **14 items** = 13 recipe ingredients + the pre-existing `olive oil` (merged, not duplicated). Each carries its measure (`1.5 kg`, `100 g`, `2 tsp`) and attribution *"For COCHINITA PIBIL (YUCATECAN PORK IN ACHIOTE)"* | ✅ |
+| 8 | Survives a full app kill | `am force-stop` + relaunch → still **14 items left to pick up** | ✅ |
+| 9 | `Clear all` | back to *"Your basket is empty"* | ✅ |
+
+> These are now **also covered by automated unit tests** — see
+> `ShoppingListStoreTest` (14 tests) in §2. It runs on the JVM against an in-memory
+> fake, so it needs no device.
+
+**Note:** the recipe detail screen is a full-screen route with **no bottom nav** — go
+*back* before tapping a nav tab.
+
+**Automation gotcha:** `adb shell input text` drops spaces. Use `%s`:
+`adb shell input text "olive%soil"`.
 
 ---
 
@@ -141,9 +172,10 @@ Guard rails that make this true — do not regress them:
   reliable way to find a recipe today.
 * **Saved tab label** — the tab is labelled *Saved* in the bottom bar but the
   screen header is *My Favorites*. Tests assert the header.
-* **Coverage gaps** — no instrumented tests yet for the cookbook studio flow,
-  the kitchen timer UI, or the groceries list (all verified manually above).
-  Candidate next steps.
+* **Coverage gaps** — no *automated instrumented* tests yet for the cookbook studio
+  flow or the kitchen timer UI (both verified manually — §4). The groceries list now
+  has unit coverage (`ShoppingListStoreTest`); an instrumented test for its screen
+  would be the next step.
 
 ---
 
