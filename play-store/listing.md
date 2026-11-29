@@ -17,9 +17,9 @@ OnHand Recipes
 ## Short description
 
 ```
-Find recipes from what's already in your kitchen. Offline, no ads, no sign-up.
+Find recipes by name or browse by cuisine. Cookbooks, offline, no ads.
 ```
-**78 / 80 characters** ✓
+**70 / 80 characters** ✓
 
 ---
 
@@ -32,9 +32,8 @@ OnHand Recipes is an ingredient-first recipe finder. Tell it what you already ha
 
 FIND YOUR NEXT MEAL
 • Search by recipe name — ranked matches, works fully offline against the built-in catalogue
-• Search by ingredients — pick a type and cuisine, list what's in your kitchen, and see what fits
+• Browse and filter by type and cuisine — Food, Cake, Pastry and Drink, plus dishes from around the world
 • Recipe of the day — 20 fresh picks every day, with a shuffle button to re-roll
-• Instant filters for Food, Cake, Pastry and Drink, plus cuisine
 
 EVERY RECIPE IN FULL
 • Hero photo, calorie count, ingredient list with per-ingredient kcal, and the numbered method
@@ -66,7 +65,25 @@ Built for real kitchens and real life. Less waste, more delicious.
 OnHand Recipes is a companion app for onhandrecipes.blog.
 ```
 
-**1,877 / 4,000 characters** ✓
+**1,820 / 4,000 characters** ✓
+
+> ⚠️ **The ingredient-finder claim was deliberately removed.**
+> The app's *Find by ingredients* mode posts to `POST /api/recipes`, which currently answers
+> **422** for every payload — including an empty ingredient list, which proves it is a
+> server-side validation bug rather than a bad request. The deployed error text
+> (`"Recipe name must be 80 characters or fewer."`) does not exist in the site repo, so the
+> deployed build is ahead of the checkout.
+>
+> Play rejects listings that promise behaviour the build cannot deliver, so both the short
+> description and the feature list now describe only what works: **search by recipe name,
+> browse by type and cuisine, recipe of the day, filters, cookbooks, offline**.
+>
+> **Once the endpoint is fixed, restore the ingredient-first wording** — it is the product's
+> real differentiator. Suggested replacement for the short description (78 chars, fits):
+>
+> ```
+> Find recipes from what's already in your kitchen. Offline, no ads, no sign-up.
+> ```
 
 ---
 

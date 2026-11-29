@@ -146,15 +146,23 @@ These were checked against the actual build, not assumed:
 
 ## 7. Known issue to be aware of before launch
 
-`POST /api/recipes` (the **ingredient finder**) currently answers **HTTP 422** from the live
-site, so that specific search shows a graceful "finder unavailable" message and falls back to
-matching your typed ingredients against the already-loaded catalogue by name.
+`POST /api/recipes` (the **ingredient finder**) currently answers **HTTP 422** for *every*
+payload — including an empty ingredient list, which confirms a **server-side validation bug**
+rather than a malformed request. The deployed message (`"Recipe name must be 80 characters or
+fewer."`) does not exist anywhere in the site repo, so **the deployed build is ahead of the
+local checkout** — you will need the current code to fix it.
 
-* The **find-by-recipe-name** search works fully and offline — it is the primary path.
-* The rest of the app (browse, recipe pages, research documents, cookbooks, timers,
-  groceries, offline cache) is unaffected.
+Consequences:
 
-The message the server returns references a recipe name over 80 characters, which suggests a
-validation bug on the deployed site rather than a problem in the app. Fixing it server-side
-needs **no app update**. You may still want to fix it before launch so the feature works as
-advertised.
+* The **Play listing no longer advertises ingredient search** (see `listing.md`) — Play
+  rejects copy that promises behaviour the build cannot deliver. Restore the ingredient-first
+  wording once the endpoint is fixed.
+* In the app, the ingredient search shows a graceful "finder unavailable" message and falls
+  back to matching your typed ingredients against the already-loaded catalogue by name.
+* **Find by recipe name works fully, and offline** — that is the primary search path in the
+  shipped copy.
+* Everything else is unaffected: browse, recipe pages, research documents, cookbooks, timers,
+  groceries, offline cache.
+
+Fixing this needs **no app update** — but it does need the current server code, which is not
+in `/Users/luna/Documents/OnHandReeipeProject/OnHandRecipes`.
