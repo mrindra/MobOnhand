@@ -99,7 +99,7 @@ Run on `medium_phone(AVD)` (Android 16) against the debug APK, driven with
 
 | # | Flow | Result |
 |---|---|---|
-| 1 | **Cold launch → Discover** — hero, type/cuisine filters, "Recipe of the day · 20 daily picks from 351 recipes" | ✅ |
+| 1 | **Cold launch → Discover** — hero, type/cuisine filters, "Recipe of the day · 20 daily picks, refreshed daily" | ✅ |
 | 2 | **Find tab** — mode switch `Recipe name` \| `Ingredients`, ingredient form is the default | ✅ |
 | 3 | **Find by name** — typed `gumbo` → 2 results: `GUMBO (LOUISIANA OKRA AND SAUSAGE STEW)` (name match, ranked first) and `JAMBALAYA (LOUISIANA)` (description match) | ✅ |
 | 4 | **Recipe detail** — hero, 2,806 kcal, 10 ingredients with per-line kcal, 3 steps, SCALE ½×/1×/2×/3×, prep counter, Groceries action. **No "Open on the website" / "Source" buttons** | ✅ |
@@ -180,7 +180,7 @@ reflection-sensitive path was confirmed working under R8:
 
 | Path | R8 risk | Result |
 |---|---|---|
-| Jsoup catalogue parse | keeps rule-dependent | ✅ 351 recipes parsed |
+| Jsoup catalogue parse | keeps rule-dependent | ✅ full catalogue parsed |
 | Jsoup recipe detail parse | keeps rule-dependent | ✅ 13 ingredients / 6 steps |
 | Recipe documents (kotlinx.serialization read) | `@Serializable` + generated serializers | ✅ "Inside the ingredients" rendered |
 | Groceries (kotlinx.serialization write + reload) | same | ✅ item persisted across an app kill |

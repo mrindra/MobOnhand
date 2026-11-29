@@ -311,12 +311,12 @@ fun DiscoverScreen(
                             Text(
                                 if (query.isBlank() && type == null) {
                                     if (poolCount > 0) {
-                                        "20 daily picks from $poolCount recipes"
+                                        "20 daily picks, refreshed daily"
                                     } else {
                                         "A fresh random pick, refreshed daily"
                                     }
                                 } else {
-                                    "Showing ${visible.size} of $poolCount matching recipes"
+                                    "Showing ${visible.size} matching recipes"
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),

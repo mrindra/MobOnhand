@@ -11,7 +11,7 @@ import org.jsoup.nodes.Element
 /**
  * Parses the public, server-rendered pages of onhandrecipes.blog.
  *
- *  * `/recipes`      -> the full catalogue grid (351+ recipes)
+ *  * `/recipes`      -> the full catalogue grid
  *  * `/recipe/<slug>` -> one recipe: photo, meta, ingredients, method, links
  *
  * Kept as pure string -> model functions so they can be unit-tested without a

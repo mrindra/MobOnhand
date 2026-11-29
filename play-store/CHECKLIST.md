@@ -136,7 +136,7 @@ These were checked against the actual build, not assumed:
 | `versionCode 1` / `versionName 1.0.0` | ✓ increments needed for each upload |
 | `targetSdk 36`, `minSdk 26` | ✓ meets Play's current target-API requirement |
 | Release build signed with the upload key | ✓ verified with `apksigner` (V2) |
-| **R8/minified release build actually runs** | ✓ smoke-tested on Android 16 — catalogue parsing (351 recipes), recipe pages, Room cache, kotlinx.serialization, research documents, groceries, favourites |
+| **R8/minified release build actually runs** | ✓ smoke-tested on Android 16 — catalogue parsing, recipe pages, Room cache, kotlinx.serialization, research documents, groceries, favourites |
 | No ads / analytics SDKs | ✓ manifest declares only INTERNET, ACCESS_NETWORK_STATE, VIBRATE |
 | No `AD_ID` permission | ✓ absent |
 | Screenshots in Play's 16:9…9:16 range | ✓ 1080×1920 exactly |
