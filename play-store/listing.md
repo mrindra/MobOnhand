@@ -28,7 +28,7 @@ Find recipes by name or browse by cuisine. Cookbooks, offline, no ads.
 ```
 Good food starts with what's on hand.
 
-OnHand Recipes is an ingredient-first recipe finder. Tell it what you already have — or just type a dish you fancy — and get cooking. No account, no ads, no tracking.
+OnHand Recipes is a recipe finder and cookbook builder. Search by name, browse by cuisine, and start cooking. No account, no ads, no tracking.
 
 FIND YOUR NEXT MEAL
 • Search by recipe name — ranked matches, works fully offline against the built-in catalogue
@@ -65,7 +65,7 @@ Built for real kitchens and real life. Less waste, more delicious.
 OnHand Recipes is a companion app for onhandrecipes.blog.
 ```
 
-**1,820 / 4,000 characters** ✓
+**1,796 / 4,000 characters** ✓
 
 > ⚠️ **The ingredient-finder claim was deliberately removed.**
 > The app's *Find by ingredients* mode posts to `POST /api/recipes`, which currently answers
