@@ -10,7 +10,7 @@ Character limits are enforced by Play; the counts below are verified against the
 ```
 OnHand Recipes
 ```
-**15 / 30 characters** ✓
+**14 / 30 characters** ✓
 
 ---
 
@@ -33,7 +33,7 @@ OnHand Recipes is an ingredient-first recipe finder. Tell it what you already ha
 FIND YOUR NEXT MEAL
 • Search by recipe name — ranked matches, works fully offline against the built-in catalogue
 • Search by ingredients — pick a type and cuisine, list what's in your kitchen, and see what fits
-• Recipe of the day — 20 fresh picks every day from a catalogue of 350+ dishes, with a shuffle button to re-roll
+• Recipe of the day — 20 fresh picks every day, with a shuffle button to re-roll
 • Instant filters for Food, Cake, Pastry and Drink, plus cuisine
 
 EVERY RECIPE IN FULL
@@ -66,7 +66,7 @@ Built for real kitchens and real life. Less waste, more delicious.
 OnHand Recipes is a companion app for onhandrecipes.blog.
 ```
 
-**1,909 / 4,000 characters** ✓
+**1,877 / 4,000 characters** ✓
 
 ---
 
