@@ -104,7 +104,7 @@ OnHand Recipes is a companion app for onhandrecipes.blog.
 | Asset | File | Spec | Status |
 |---|---|---|---|
 | App icon | `icon-512.png` | 512×512, PNG, ≤1 MB | 512×512 · 167 KB ✓ |
-| Feature graphic | `feature-graphic-1024x500.png` | 1024×500, PNG/JPEG, ≤1 MB | 1024×500 · 63 KB ✓ |
+| Feature graphic | `feature-graphic-1024x500.png` | 1024×500, PNG/JPEG, ≤15 MB | 1024×500 · 63 KB ✓ |
 
 ## Screenshots (in `play-store/screenshots/`)
 
