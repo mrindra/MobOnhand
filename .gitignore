@@ -13,3 +13,8 @@ app/build/
 # Local debug signing key (never commit keystores)
 debug.keystore
 *.jks
+
+# Release signing credentials — never commit
+keystore.properties
+upload-keystore.jks
+*.jks

@@ -1,9 +1,20 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+}
+
+// Release signing credentials live in a gitignored keystore.properties (see
+// keystore.properties.example). Absent file => release builds are simply unsigned,
+// so a fresh clone still builds.
+val releaseKeystoreProps = Properties().apply {
+    val propsFile = rootProject.file("keystore.properties")
+    if (propsFile.exists()) FileInputStream(propsFile).use { load(it) }
 }
 
 android {
@@ -25,6 +36,14 @@ android {
     val localDebugKeystore = file("${rootDir}/debug.keystore")
 
     signingConfigs {
+        if (releaseKeystoreProps.isNotEmpty()) {
+            create("release") {
+                storeFile = file(releaseKeystoreProps.getProperty("storeFile"))
+                storePassword = releaseKeystoreProps.getProperty("storePassword")
+                keyAlias = releaseKeystoreProps.getProperty("keyAlias")
+                keyPassword = releaseKeystoreProps.getProperty("keyPassword")
+            }
+        }
         if (localDebugKeystore.exists()) {
             create("debugConfig") {
                 storeFile = localDebugKeystore
@@ -42,6 +61,9 @@ android {
             }
         }
         release {
+            if (releaseKeystoreProps.isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

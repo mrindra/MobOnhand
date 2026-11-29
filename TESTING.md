@@ -162,6 +162,38 @@ Guard rails that make this true — do not regress them:
 
 ---
 
+### 5.1 Release / R8 build — verified
+
+The release variant had never been built. `isMinifyEnabled = true` +
+`isShrinkResources = true` means R8 is free to strip anything it thinks is unused, which
+routinely breaks reflection-driven code — and all of it would work fine in debug.
+
+`./gradlew bundleRelease assembleRelease` → **BUILD SUCCESSFUL**
+
+* AAB `app-release.aab` 9.98 MB · APK `app-release.apk` 6.9 MB
+* Signed with the upload key — `apksigner verify` reports the V2 signer
+* `targetSdk 36`, exactly three permissions (`INTERNET`, `ACCESS_NETWORK_STATE`,
+  `VIBRATE`), **no `AD_ID`**
+
+Then the **minified** APK was installed and exercised on Android 16. Every
+reflection-sensitive path was confirmed working under R8:
+
+| Path | R8 risk | Result |
+|---|---|---|
+| Jsoup catalogue parse | keeps rule-dependent | ✅ 351 recipes parsed |
+| Jsoup recipe detail parse | keeps rule-dependent | ✅ 13 ingredients / 6 steps |
+| Recipe documents (kotlinx.serialization read) | `@Serializable` + generated serializers | ✅ "Inside the ingredients" rendered |
+| Groceries (kotlinx.serialization write + reload) | same | ✅ item persisted across an app kill |
+| Room offline cache | generated DAO impls | ✅ "1 cached recipe ready to browse offline" |
+| Kitchen timer / favourites | — | ✅ opened, no crash |
+
+No `FATAL EXCEPTION` and no `SerializationException` in logcat across the run.
+
+> **Re-verify after any dependency or model change** — `./gradlew bundleRelease` only
+> proves it compiles; the table above is the proof that it runs.
+
+---
+
 ## 6. Known issues / notes
 
 * **Ingredient finder API** — the site's `POST /api/recipes` currently rejects the

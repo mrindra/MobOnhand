@@ -22,9 +22,13 @@ timers), ingredient **scaling** (½×–3×), a step-by-step **prep tracker**, a
 one-tap **Groceries** action. The app follows a light / dark / system **theme** and
 caches what you've viewed for **offline** reading via Room.
 
-> **Testing:** see [TESTING.md](TESTING.md) for the full test report — 70 unit
+> **Testing:** see [TESTING.md](TESTING.md) for the full test report — 84 unit
 > tests, 15 instrumented UI tests, the end-to-end walkthrough, and the device
 > gotchas that make Compose tests fail misleadingly.
+
+> **Publishing:** see [play-store/CHECKLIST.md](play-store/CHECKLIST.md) for the
+> Play Store upload — listing copy, graphics, screenshots, data-safety and content-rating
+> answers, and the release-signing setup.
 
 | Section | What it shows | Source |
 |---|---|---|
@@ -119,11 +123,14 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 Run the tests:
 
 ```bash
-# 23 JVM unit tests — parsers, ViewModels (fakes), mapper
+# 84 JVM unit tests — parsers, ViewModels (fakes), mappers, stores
 ./gradlew testDebugUnitTest
 
-# 9 instrumented Compose UI tests on a booted emulator/device
+# 15 instrumented Compose UI tests on a booted emulator/device
 ./gradlew connectedDebugAndroidTest
+
+# Release build (needs keystore.properties — see play-store/CHECKLIST.md)
+./gradlew bundleRelease
 ```
 
 ## Testing
