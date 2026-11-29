@@ -129,8 +129,8 @@ Play needs a **minimum of 2**; up to 8 allowed. Order matters — they appear in
 ```
 First release.
 
-Recipe of the day, find by name or by ingredients, full recipe pages with per-ingredient
+Recipe of the day, search by recipe name, full recipe pages with per-ingredient
 calories and scaling, kitchen timers, cookbooks with PDF export, a grocery list, and
 offline access. No ads, no tracking, no sign-up.
 ```
-Limit is 500 characters per language. **238 / 500** ✓
+Limit is 500 characters per language. **229 / 500** ✓
