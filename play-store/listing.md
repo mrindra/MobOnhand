@@ -17,9 +17,9 @@ OnHand Recipes
 ## Short description
 
 ```
-Find recipes by name or browse by cuisine. Cookbooks, offline, no ads.
+Find recipes from what's already in your kitchen. Offline, no ads, no sign-up.
 ```
-**70 / 80 characters** ✓
+**78 / 80 characters** ✓
 
 ---
 
@@ -28,12 +28,13 @@ Find recipes by name or browse by cuisine. Cookbooks, offline, no ads.
 ```
 Good food starts with what's on hand.
 
-OnHand Recipes is a recipe finder and cookbook builder. Search by name, browse by cuisine, and start cooking. No account, no ads, no tracking.
+OnHand Recipes is an ingredient-first recipe finder. Tell it what you already have — or just type a dish you fancy — and get cooking. No account, no ads, no tracking.
 
 FIND YOUR NEXT MEAL
 • Search by recipe name — ranked matches, works fully offline against the built-in catalogue
-• Browse and filter by type and cuisine — Food, Cake, Pastry and Drink, plus dishes from around the world
+• Search by ingredients — pick a type and cuisine, list what's in your kitchen, and see what fits
 • Recipe of the day — 20 fresh picks every day, with a shuffle button to re-roll
+• Instant filters for Food, Cake, Pastry and Drink, plus cuisine
 
 EVERY RECIPE IN FULL
 • Hero photo, calorie count, ingredient list with per-ingredient kcal, and the numbered method
@@ -65,25 +66,22 @@ Built for real kitchens and real life. Less waste, more delicious.
 OnHand Recipes is a companion app for onhandrecipes.blog.
 ```
 
-**1,796 / 4,000 characters** ✓
+**1,877 / 4,000 characters** ✓
 
-> ⚠️ **The ingredient-finder claim was deliberately removed.**
-> The app's *Find by ingredients* mode posts to `POST /api/recipes`, which currently answers
-> **422** for every payload — including an empty ingredient list, which proves it is a
-> server-side validation bug rather than a bad request. The deployed error text
-> (`"Recipe name must be 80 characters or fewer."`) does not exist in the site repo, so the
-> deployed build is ahead of the checkout.
+> ✅ **The ingredient-finder claim is back — the bug is fixed.**
+> The deployed `POST /api/recipes` requires a top-level **`recipeName`** field, which the app
+> was not sending, so every search was rejected with the misleading
+> `"Recipe name must be 80 characters or fewer."` (it means *missing*, not too long).
 >
-> Play rejects listings that promise behaviour the build cannot deliver, so both the short
-> description and the feature list now describe only what works: **search by recipe name,
-> browse by type and cuisine, recipe of the day, filters, cookbooks, offline**.
+> Fixed app-side in `SearchApi` + both call sites, no server change needed:
 >
-> **Once the endpoint is fixed, restore the ingredient-first wording** — it is the product's
-> real differentiator. Suggested replacement for the short description (78 chars, fits):
+> | Search | Payload |
+> |---|---|
+> | by recipe name | `recipeName = <query>`, `ingredients = []` |
+> | by ingredients | `recipeName = ""`, `ingredients = [...]` |
 >
-> ```
-> Find recipes from what's already in your kitchen. Offline, no ads, no sign-up.
-> ```
+> The two modes are mutually exclusive — sending both returns nothing.
+> Verified on device: Discover `soto` → SOTO BETAWI + SOTO AYAM; Find `Onion` → results.
 
 ---
 
@@ -129,7 +127,7 @@ Play needs a **minimum of 2**; up to 8 allowed. Order matters — they appear in
 ```
 First release.
 
-Recipe of the day, search by recipe name, full recipe pages with per-ingredient
+Recipe of the day, find by name or by ingredients, full recipe pages with per-ingredient
 calories and scaling, kitchen timers, cookbooks with PDF export, a grocery list, and
 offline access. No ads, no tracking, no sign-up.
 ```

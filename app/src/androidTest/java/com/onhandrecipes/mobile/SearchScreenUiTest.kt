@@ -46,6 +46,7 @@ class SearchScreenUiTest {
             type: String,
             cuisine: String,
             pantry: List<PantryItem>,
+            recipeName: String,
         ): SearchApi.Result = SearchApi.Result.Validation("Recipe name must be 80 characters or fewer.")
     }
 

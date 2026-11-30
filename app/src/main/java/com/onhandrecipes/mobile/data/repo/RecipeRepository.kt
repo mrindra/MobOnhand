@@ -127,8 +127,13 @@ open class RecipeRepository(
         cacheDao?.clearRecentlyViewed()
     }
 
-    open suspend fun search(type: String, cuisine: String, pantry: List<PantryItem>): SearchApi.Result {
-        val result = searchApi.search(type, cuisine, pantry)
+    open suspend fun search(
+        type: String,
+        cuisine: String,
+        pantry: List<PantryItem>,
+        recipeName: String = "",
+    ): SearchApi.Result {
+        val result = searchApi.search(type, cuisine, pantry, recipeName)
         if (result is SearchApi.Result.Ok) {
             result.recipes.forEach { apiCache[it.id] = it }
         }

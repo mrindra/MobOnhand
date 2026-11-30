@@ -101,6 +101,22 @@ class SearchViewModelTest {
     }
 
     @Test
+    fun `ingredient search sends an empty recipeName alongside the pantry`() =
+        runTest(mainRule.dispatcher.scheduler) {
+            val repo = FakeRecipeRepository(searchResult = SearchApi.Result.Ok(listOf(apiRecipe)))
+            val vm = SearchViewModel(repo)
+            vm.updateItem(0, PantryItem("chicken", "1", "kg"))
+
+            vm.search()
+            advanceUntilIdle()
+
+            // The deployed API answers 422 when recipeName is absent, so the field must
+            // be sent as an empty string rather than omitted.
+            assertEquals("", repo.lastRecipeName)
+            assertEquals(listOf(PantryItem("chicken", "1", "kg")), repo.lastSearch!!.third)
+        }
+
+    @Test
     fun `a validation error keeps the server message and offers a catalogue fallback`() =
         runTest(mainRule.dispatcher.scheduler) {
             val repo = FakeRecipeRepository(
@@ -184,6 +200,23 @@ class SearchViewModelTest {
             (result as SearchViewModel.NameResult.Ok).recipes.map { it.name },
         )
     }
+
+    @Test
+    fun `name search sends the query as recipeName with no ingredients`() =
+        runTest(mainRule.dispatcher.scheduler) {
+            val repo = FakeRecipeRepository()
+            val vm = SearchViewModel(repo)
+            vm.setMode(SearchViewModel.Mode.NAME)
+            vm.setNameQuery("soto")
+
+            vm.searchByName()
+            advanceUntilIdle()
+
+            // recipeName carries the text and ingredients must stay EMPTY — the deployed
+            // API matches nothing when the name and ingredient modes are combined.
+            assertEquals("soto", repo.lastRecipeName)
+            assertTrue("expected no ingredients, was ${repo.lastSearch!!.third}", repo.lastSearch!!.third.isEmpty())
+        }
 
     @Test
     fun `a name with no match returns an empty result, not an error`() =

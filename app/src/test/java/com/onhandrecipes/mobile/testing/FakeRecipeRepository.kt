@@ -33,6 +33,7 @@ class FakeRecipeRepository(
     var catalogueCalls = 0
         private set
     var lastSearch: Triple<String, String, List<PantryItem>>? = null
+    var lastRecipeName: String? = null
 
     override suspend fun catalogue(forceRefresh: Boolean): List<RecipeSummary> {
         catalogueCalls++
@@ -49,8 +50,10 @@ class FakeRecipeRepository(
         type: String,
         cuisine: String,
         pantry: List<PantryItem>,
+        recipeName: String,
     ): SearchApi.Result {
         lastSearch = Triple(type, cuisine, pantry)
+        lastRecipeName = recipeName
         return searchResult
     }
 

@@ -19,8 +19,17 @@ import okhttp3.RequestBody.Companion.toRequestBody
 /**
  * The documented public endpoint: POST /api/recipes
  *
- *   { "type": "food", "cuisine": "all",
+ *   { "type": "food", "cuisine": "all", "recipeName": "soto",
  *     "ingredients": [ { "name": "chicken", "quantity": "1", "unit": "kg" } ] }
+ *
+ * [recipeName] is REQUIRED by the deployed API, and the two search modes are
+ * mutually exclusive — mixing them returns nothing:
+ *
+ *  * search by recipe name  -> recipeName = the query, ingredients = empty
+ *  * search by ingredients   -> recipeName = "",        ingredients = the pantry
+ *
+ * Omitting recipeName entirely makes the server answer 422 with the misleading
+ * "Recipe name must be 80 characters or fewer." — it means *missing*, not too long.
  *
  * Returns `{ recipes: [...], searched: true }` on success, or `{ error: "..." }`.
  * The endpoint can legitimately answer 4xx (e.g. validation), so failures come
@@ -36,11 +45,17 @@ class SearchApi {
         data class Failure(val message: String) : Result
     }
 
-    suspend fun search(type: String, cuisine: String, pantry: List<PantryItem>): Result =
+    suspend fun search(
+        type: String,
+        cuisine: String,
+        pantry: List<PantryItem>,
+        recipeName: String = "",
+    ): Result =
         withContext(Dispatchers.IO) {
             val payload = buildJsonObject {
                 put("type", type)
                 put("cuisine", cuisine.ifBlank { "all" })
+                put("recipeName", recipeName.trim().take(80))
                 put("ingredients", buildJsonArray {
                     pantry.filter { it.name.isNotBlank() }.take(20).forEach { item ->
                         add(buildJsonObject {

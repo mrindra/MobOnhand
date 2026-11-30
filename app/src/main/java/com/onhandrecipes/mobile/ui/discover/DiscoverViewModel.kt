@@ -145,7 +145,15 @@ class DiscoverViewModel(
         networkSearchJob = viewModelScope.launch {
             if (!immediate) delay(450L)
             _networkSearch.value = NetworkSearchState.Loading
-            when (val outcome = repo.search(apiType, "all", pantry)) {
+            // The box takes a recipe name or a comma-separated ingredient list. A name
+            // query must go through recipeName with NO ingredients — the deployed API
+            // treats the two modes as mutually exclusive and mixing them matches nothing.
+            val looksLikeName = !trimmed.contains(',')
+            when (val outcome = if (looksLikeName) {
+                repo.search(apiType, "all", emptyList(), recipeName = trimmed)
+            } else {
+                repo.search(apiType, "all", pantry)
+            }) {
                 is SearchApi.Result.Ok ->
                     _networkSearch.value = NetworkSearchState.Ready(trimmed, outcome.recipes)
                 is SearchApi.Result.Validation ->

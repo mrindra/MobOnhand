@@ -101,7 +101,7 @@ class SearchViewModel(private val repo: RecipeRepository) : ViewModel() {
         val pantry = form.items.filter { it.name.isNotBlank() }
         viewModelScope.launch {
             _result.value = Result.Loading
-            when (val outcome = repo.search(form.type, form.cuisine, pantry)) {
+            when (val outcome = repo.search(form.type, form.cuisine, pantry, recipeName = "")) {
                 is SearchApi.Result.Ok -> _result.value = Result.Ok(outcome.recipes)
                 is SearchApi.Result.Validation,
                 is SearchApi.Result.Failure -> {
@@ -138,8 +138,9 @@ class SearchViewModel(private val repo: RecipeRepository) : ViewModel() {
         viewModelScope.launch {
             _nameResult.value = NameResult.Loading
             val pantryTerms = repo.parseIngredientTerms(query)
-            val apiDeferred = if (pantryTerms.isNotEmpty()) {
-                async { repo.search("food", "all", pantryTerms) }
+            val apiDeferred = if (query.isNotBlank()) {
+                // name mode: recipeName carries the text, ingredients stay empty
+                async { repo.search("food", "all", emptyList(), recipeName = query) }
             } else {
                 null
             }
