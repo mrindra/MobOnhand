@@ -693,7 +693,7 @@ private fun ApiRecipeCard(
                 modifier = Modifier.size(24.dp),
             )
             AsyncImage(
-                model = recipe.image,
+                model = recipe.absoluteImage,
                 contentDescription = recipe.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

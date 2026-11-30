@@ -1,6 +1,8 @@
 package com.onhandrecipes.mobile
 
+import com.onhandrecipes.mobile.data.model.ApiRecipe
 import com.onhandrecipes.mobile.data.remote.OnHandHtmlParser
+import com.onhandrecipes.mobile.data.repo.toDetail
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -90,5 +92,28 @@ class OnHandHtmlParserTest {
         assertEquals("01", detail.steps[0].number)
         assertTrue(detail.steps[0].text.startsWith("SOAK THE NOODLES"))
         assertEquals("https://cookingwithkurt.com/recipes/pancit-canton", detail.sourceUrl)
+    }
+
+    @Test
+    fun `API search results resolve their relative image path to an absolute URL`() {
+        // The endpoint returns "/media/recipes/<id>?v=...", which Coil cannot load —
+        // the card silently fell back to a placeholder until this was resolved.
+        val recipe = ApiRecipe(
+            id = "internal-abc",
+            name = "SOTO BETAWI",
+            image = "/media/recipes/rujx1zqjarrqod2?v=soto.jpg",
+        )
+        assertEquals(
+            "https://onhandrecipes.blog/media/recipes/rujx1zqjarrqod2?v=soto.jpg",
+            recipe.absoluteImage,
+        )
+        // the mapper feeding the detail screen must use the same resolved URL
+        assertEquals(recipe.absoluteImage, recipe.toDetail().imageUrl)
+    }
+
+    @Test
+    fun `an already-absolute API image is left untouched`() {
+        val recipe = ApiRecipe(image = "https://cdn.example.com/a.jpg")
+        assertEquals("https://cdn.example.com/a.jpg", recipe.absoluteImage)
     }
 }

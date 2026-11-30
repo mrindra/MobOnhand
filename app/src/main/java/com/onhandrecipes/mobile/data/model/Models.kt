@@ -1,6 +1,7 @@
 package com.onhandrecipes.mobile.data.model
 
 import kotlinx.serialization.Serializable
+import com.onhandrecipes.mobile.data.remote.OnHandConfig
 
 /* ------------------------------------------------------------------ *
  *  Search API  (POST https://onhandrecipes.blog/api/recipes)
@@ -29,7 +30,14 @@ data class ApiRecipe(
     val provider: String = "",
     val insideIngredients: String = "",
     val foodHistory: String = "",
-)
+) {
+    /**
+     * The API returns a site-relative path (`/media/recipes/<id>?v=...`), which Coil
+     * cannot resolve — it needs an absolute URL. Normalise once here so no consumer
+     * has to remember to do it.
+     */
+    val absoluteImage: String get() = OnHandConfig.absolute(image)
+}
 
 @Serializable
 data class SearchResponse(

@@ -567,7 +567,7 @@ private fun DiscoverApiRecipeChipCard(
             )
             if (recipe.image.isNotBlank()) {
                 AsyncImage(
-                    model = recipe.image,
+                    model = recipe.absoluteImage,
                     contentDescription = recipe.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),

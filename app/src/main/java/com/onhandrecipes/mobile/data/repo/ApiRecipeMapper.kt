@@ -30,7 +30,7 @@ fun ApiRecipe.toDetail(): RecipeDetail {
             .filter { it.isNotBlank() }
             .joinToString(" · "),
         description = "",
-        imageUrl = image,
+        imageUrl = absoluteImage,
         kcal = if (totalKcal > 0) totalKcal.toString() else "",
         ingredientCount = ingredients.size,
         stepCount = steps.size,
