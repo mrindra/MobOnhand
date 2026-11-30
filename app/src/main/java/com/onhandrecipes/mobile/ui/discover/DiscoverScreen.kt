@@ -476,7 +476,7 @@ private fun NetworkIngredientResultsSection(
                 )
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "Checking kitchen API for ingredient matches…",
+                    "Finding ingredient matches…",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -519,7 +519,7 @@ private fun NetworkIngredientResultsSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    "Ingredient API: ${state.message}",
+                    "Ingredient search is unavailable right now",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
