@@ -170,10 +170,19 @@ open class RecipeRepository(
             }.getOrNull()
         }
 
+    /**
+     * The media endpoint serves **bare** recipe ids, but search results carry an
+     * `internal-` prefixed one. `/media/recipes/internal-<id>` is a 404, so requesting a
+     * document with the raw search id made it look like the recipe had no research —
+     * the screen then claimed it "comes from a provider". Site recipes parse a bare id
+     * out of the image URL, which is why only the search path was affected.
+     */
+    internal fun mediaIdOf(recipeId: String): String = recipeId.removePrefix("internal-")
+
     private suspend fun fetchDocument(recipeId: String, field: String): String? =
         withContext(Dispatchers.IO) {
             if (recipeId.isBlank()) return@withContext null
-            val url = "${OnHandConfig.BASE_URL}/media/recipes/$recipeId?field=$field"
+            val url = "${OnHandConfig.BASE_URL}/media/recipes/${mediaIdOf(recipeId)}?field=$field"
             runCatching {
                 val request = Request.Builder()
                     .url(url)

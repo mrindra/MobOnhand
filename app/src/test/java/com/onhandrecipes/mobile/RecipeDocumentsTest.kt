@@ -80,6 +80,19 @@ class RecipeDocumentsTest {
     }
 
     @Test
+    fun `a search-result id is stripped to the bare media id`() {
+        // Search results carry an "internal-" prefixed id, but the media endpoint serves
+        // the bare one. Requesting /media/recipes/internal-<id> is a 404, so the document
+        // looked missing and the screen claimed the recipe "comes from a provider".
+        val repo = com.onhandrecipes.mobile.testing.FakeRecipeRepository()
+
+        assertEquals("40cyshv3s0cs32w", repo.mediaIdOf("internal-40cyshv3s0cs32w"))
+        // a bare id (what site recipes already carry) is untouched
+        assertEquals("40cyshv3s0cs32w", repo.mediaIdOf("40cyshv3s0cs32w"))
+        assertEquals("", repo.mediaIdOf(""))
+    }
+
+    @Test
     fun `unknown fields do not break decoding`() {
         val payload = """{"title":"T","ingredients":[],"something_new":123}"""
         val doc = json.decodeFromString(InsideIngredients.serializer(), payload)
