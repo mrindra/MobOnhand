@@ -35,6 +35,9 @@ class FakeRecipeRepository(
     var lastSearch: Triple<String, String, List<PantryItem>>? = null
     var lastRecipeName: String? = null
 
+    /** Every `type` passed to [search], so a test can prove all of them were asked. */
+    val searchedTypes = mutableListOf<String>()
+
     override suspend fun catalogue(forceRefresh: Boolean): List<RecipeSummary> {
         catalogueCalls++
         if (catalogueFails) throw IOException("Could not reach onhandrecipes.blog")
@@ -54,6 +57,7 @@ class FakeRecipeRepository(
     ): SearchApi.Result {
         lastSearch = Triple(type, cuisine, pantry)
         lastRecipeName = recipeName
+        searchedTypes += type
         return searchResult
     }
 

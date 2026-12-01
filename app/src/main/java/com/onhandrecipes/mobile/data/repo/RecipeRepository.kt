@@ -8,12 +8,16 @@ import com.onhandrecipes.mobile.data.model.FoodHistory
 import com.onhandrecipes.mobile.data.model.InsideIngredients
 import com.onhandrecipes.mobile.data.model.PantryItem
 import com.onhandrecipes.mobile.data.model.RecipeDetail
+import com.onhandrecipes.mobile.data.model.RECIPE_TYPES
 import com.onhandrecipes.mobile.data.model.RecipeSummary
 import com.onhandrecipes.mobile.data.remote.OnHandConfig
 import com.onhandrecipes.mobile.data.remote.OnHandHtmlParser
 import com.onhandrecipes.mobile.data.remote.OnHandHttp
 import com.onhandrecipes.mobile.data.remote.SearchApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.sync.Mutex
@@ -125,6 +129,32 @@ open class RecipeRepository(
 
     open suspend fun clearRecentlyViewed() {
         cacheDao?.clearRecentlyViewed()
+    }
+
+    /**
+     * A type-agnostic search. The API requires a concrete type and rejects `"all"`
+     * ("Choose Food, Cake, Pastry, or Drink."), so asking without a type filter means
+     * asking [RECIPE_TYPES] times and merging — otherwise every drink, cake and pastry
+     * is invisible from the search box unless the matching chip is selected first.
+     *
+     * Results are deduped by id. If every request fails, the first error is returned so
+     * the caller can still show a sensible message.
+     */
+    open suspend fun searchEveryType(
+        cuisine: String,
+        pantry: List<PantryItem>,
+        recipeName: String = "",
+    ): SearchApi.Result {
+        val outcomes = coroutineScope {
+            RECIPE_TYPES.map { type ->
+                async { search(type, cuisine, pantry, recipeName) }
+            }.awaitAll()
+        }
+        val successes = outcomes.filterIsInstance<SearchApi.Result.Ok>()
+        if (successes.isEmpty()) {
+            return outcomes.firstOrNull() ?: SearchApi.Result.Failure("Search failed.")
+        }
+        return SearchApi.Result.Ok(successes.flatMap { it.recipes }.distinctBy { it.id })
     }
 
     open suspend fun search(

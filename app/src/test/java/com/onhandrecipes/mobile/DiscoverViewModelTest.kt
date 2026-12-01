@@ -195,4 +195,39 @@ class DiscoverViewModelTest {
 
             assertEquals(8, vm.visible.value.size)
         }
+
+    @Test
+    fun `a search with no type chip selected asks the API for every type`() =
+        runTest(mainRule.dispatcher.scheduler) {
+            val repo = FakeRecipeRepository()
+            val vm = DiscoverViewModel(repo)
+            advanceUntilIdle()
+
+            vm.setQuery("caipirinha")
+            vm.submitSearch()
+            advanceUntilIdle()
+
+            // The API requires a concrete type and rejects "all". Pinning this to "food"
+            // hid every drink, cake and pastry from the search box — "caipirinha" returned
+            // nothing until the Drink chip was tapped first.
+            assertEquals(
+                setOf("food", "cake", "pastry", "drink"),
+                repo.searchedTypes.toSet(),
+            )
+        }
+
+    @Test
+    fun `a search with a type chip selected only asks that type`() =
+        runTest(mainRule.dispatcher.scheduler) {
+            val repo = FakeRecipeRepository()
+            val vm = DiscoverViewModel(repo)
+            advanceUntilIdle()
+
+            vm.setType("Drink")
+            vm.setQuery("caipirinha")
+            vm.submitSearch()
+            advanceUntilIdle()
+
+            assertEquals(listOf("drink"), repo.searchedTypes)
+        }
 }

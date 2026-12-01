@@ -139,8 +139,10 @@ class SearchViewModel(private val repo: RecipeRepository) : ViewModel() {
             _nameResult.value = NameResult.Loading
             val pantryTerms = repo.parseIngredientTerms(query)
             val apiDeferred = if (query.isNotBlank()) {
-                // name mode: recipeName carries the text, ingredients stay empty
-                async { repo.search("food", "all", emptyList(), recipeName = query) }
+                // name mode: recipeName carries the text, ingredients stay empty.
+                // Search every type — the API rejects "all", and pinning this to "food"
+                // hid every drink, cake and pastry from a name search.
+                async { repo.searchEveryType("all", emptyList(), recipeName = query) }
             } else {
                 null
             }
